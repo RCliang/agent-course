@@ -1,0 +1,5 @@
+mcp==2.3.0
+# 上集的三个量数字的 demo 要用到 ../pi-agent-py，版本下限和它的 pyproject.toml 一致
+openai>=1.40
+httpx>=0.27,<1
+jsonschema>=4.0

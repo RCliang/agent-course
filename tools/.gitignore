@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+notes/orders-2026-10.csv

@@ -1,25 +1,33 @@
 # Agent 开发系列 · 可运行示例
 
-这个仓库按组件组织配套代码。每个组件目录都独立可运行、独立说明，后续新增的工具、记忆、评测等内容会继续按同样结构加入。
+前两课用同一个虚构的部门汇总任务讲解 Agent Loop 和工具设计。两课都有可离线运行的示例和测试。
 
-## 组件索引
+| 课程 | 代码 | 内容 |
+| --- | --- | --- |
+| 第一课 · Agent Loop | [`loop/`](loop/README.md) | 最小工具循环、可控宿主、DeepSeek Tool Calls、报表工具 |
+| 第二课 · 工具、MCP、Skill | [`tools/`](tools/README.md) | 工具契约、报错、上下文开销、按需加载、MCP 服务和部门汇总 Skill |
+| 第二课配套实现 | [`pi-agent-py/`](pi-agent-py/README.md) | Pi 核心循环的 Python 学习移植，用于跑第二课的上下文和工具注册示例 |
 
-| 目录 | 主题 | 内容 | 说明 |
-| --- | --- | --- | --- |
-| [`loop/`](loop/README.md) | Agent Loop | 最小工具循环、可控宿主、DeepSeek Tool Calls、报表工具、28 项离线测试 | [loop/README.md](loop/README.md) |
+## 第一课
 
-## 仓库约定
-
-- 每个组件目录自包含，运行命令默认在该组件目录内执行。
-- 组件运行产物统一写入各自的 `runs/`，不进入版本库。
-- `.env` 只保存在本地，API Key 不提交、不写日志。
-- 根目录只放仓库级索引和通用 `.gitignore`，具体实现与说明都放在组件目录内。
-
-## 当前入口
+需要 Python 3.9 或以上。离线版使用标准库。
 
 ```bash
 cd loop
 python lesson.py --all
 ```
 
-详细文件作用、运行方式和边界说明见 [loop/README.md](loop/README.md)。
+## 第二课
+
+从仓库根目录进入 `tools/`。需要 Python 3.11 或以上。下面是 macOS 和 Linux 的命令。Windows 激活方式见[第二课运行说明](tools/README.md)。
+
+```bash
+cd tools
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m lesson.demo_context
+python -m unittest discover -s lesson -t . -v
+```
+
+第一课的在线演示从本地 `.env` 或环境变量读取 API Key。各组件的运行产物保留在本地。

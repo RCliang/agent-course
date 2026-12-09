@@ -1,0 +1,17 @@
+[project]
+name = "pi-agent-py"
+version = "0.1.0"
+description = "Learning port of @earendil-works/pi-agent-core (core loop only) to Python"
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=1.40",
+    "httpx>=0.27,<1",
+    "jsonschema>=4.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["pi_agent*"]
