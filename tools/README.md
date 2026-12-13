@@ -2,7 +2,7 @@
 
 配套代码是 Python，对着讲。上集讲工具怎么设计：怎么定义，占多少上下文，什么时候可以延迟加载。机制对着 pi-agent-py 讲，数字用 lesson 里的工具量出来。下集把同一批工具放进两个 MCP 服务，步骤写在 skill 里。
 
-工具的形状和 pi 的 `AgentTool` 一样：`description`、参数说明、`content`、`details`，失败就抛错。MCP 用官方 Python SDK 2.3.0。画面上不宣称是最新版。
+工具的形状和 pi 的 `AgentTool` 一样：`description`、参数说明、`content`、`details`，失败就抛错。下集使用 MCP Python SDK 1.30.0 的 FastMCP。如果你跑过上集，请在虚拟环境里重新执行 `python -m pip install -r requirements.txt`，以便切换到兼容的 SDK 版本。
 
 ## 先跑一遍
 
@@ -31,9 +31,13 @@ python -m lesson.demo_tools         # 四个业务工具的正常结果和四种
 下集：
 
 ```bash
-python -m unittest lesson.test_mcp
+python -m unittest lesson.test_mcp lesson.test_skill_load
 python -m lesson.demo_mcp
+python -m lesson.demo_skill_load
 ```
+
+- `demo_mcp` 通过 stdio 启动数仓和财务两个子进程，列出 4 个工具。使用已确认的 v3 口径时合计为 9000.00。最后一次调用故意传入草稿口径，预期返回 `isError: true` 和「口径有两种解释」。
+- `demo_skill_load` 先加载「部门汇总」，再用这份 Skill 和 19 份模拟流程对比提示词长度。全部放进系统提示要 29,462 个字符，只保留基础规则和目录要 685 个字符，常驻部分减少 97.7%。按需加入「部门汇总」正文后合计 935 个字符。这里按字符计数。
 
 `demo_context`、`demo_lazy_load`、`demo_errors`、`pi_bridge` 和 `test_pi_bridge` 会从上一级的 `../pi-agent-py` 导入 pi-agent-py，所以那份代码要放在旁边。`demo_read_file`、`demo_tools` 和 `test_tools` 只要标准库。要运行 `test_pi_bridge`，先安装上面的依赖。
 
@@ -61,11 +65,14 @@ python -m lesson.demo_mcp
 | --- | --- |
 | `warehouse`：表结构、汇总、抽样 | `lesson/warehouse_server.py` |
 | `metrics`：口径 | `lesson/metrics_server.py` |
-| 外部工具收成同一份契约 | `lesson/to_agent_tool.py` |
+| 用 FastMCP 注册业务工具 | `lesson/mcp_serve.py` |
+| 把远程工具包装成本地 Tool | `lesson/to_agent_tool.py` |
 | 两个进程跑同一份契约 | `python -m lesson.demo_mcp` |
 | Skill「部门汇总」 | `skill/部门汇总/SKILL.md` |
+| 生成 Skill 目录，按需返回正文 | `lesson/skill_loader.py` |
+| 对比常驻目录与全量正文的开销 | `lesson/demo_skill_load.py`、`lesson/test_skill_load.py` |
 | 系统提示 | `system-prompt.txt` |
 
 `aggregate` 成功时，模型看到的 `content` 是总额、分组、覆盖行数、口径版本。去掉的重复单号在 `details` 里。四种失败都抛错，内容里没有总额。
 
-跨进程只交 `content`。`lesson/mcp_serve.py` 捕获抛错，标成 `isError`；`to_agent_tool.py` 再抛错，交给和上集一样的处理。
+本例的服务端只返回 `content` 文本，客户端用服务名和工具名重建 `details`。工具抛出异常时，FastMCP 将结果标为 `isError`，`to_agent_tool.py` 再抛出异常，沿用上集的错误处理逻辑。

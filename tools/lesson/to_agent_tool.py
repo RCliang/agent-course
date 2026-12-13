@@ -32,7 +32,7 @@ def _wrap(server_name, session, remote):
     async def execute(arguments):
         result = await session.call_tool(remote.name, arguments=arguments)
         text = "\n".join(block.text for block in result.content if getattr(block, "type", None) == "text")
-        if result.is_error:
+        if getattr(result, "isError", getattr(result, "is_error", False)):
             raise RuntimeError(text)
         return {
             "content": [{"type": "text", "text": text}],
@@ -43,6 +43,6 @@ def _wrap(server_name, session, remote):
         name=f"mcp__{server_name}__{remote.name}",
         label=f"{server_name}/{remote.name}",
         description=remote.description or "",
-        parameters=remote.input_schema,
+        parameters=getattr(remote, "inputSchema", None) or getattr(remote, "input_schema", {}),
         execute=execute,
     )
